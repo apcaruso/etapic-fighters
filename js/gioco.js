@@ -25,9 +25,10 @@
 
   // i costumi: cambiano solo l'aspetto. Si comprano con le monete vinte giocando
   const COSTUMI = {
-    herzeg: { k: 'capitano', nome: 'Capitan Bosnia', prezzo: 300, testo: 'Corazza di cuoio blu e scudo coi gigli: lo porta sulla schiena e lo alza quando para.' },
-    genos: { k: 'neon', nome: 'Timelord', prezzo: 300, sotto: 'Lancetta gigante, orologio e formiche', testo: 'Giaccone giallo, tuta a placche coi profili dorati e, al posto dell\'ombrello, una lancetta gigante nera. L\'orologio non si tocca.' },
-    etapo: { k: 'divina', nome: 'Luce Divina', prezzo: 450, testo: 'Armatura tutta d\'oro, coi raggi del sole incisi sul petto, e un alone di luce dietro i ricci.' }
+    herzeg: { k: 'capitano', nome: 'Capitan Bosnia', prezzo: 300, rara: 'Epica', testo: 'Corazza di cuoio blu e scudo coi gigli: lo porta sulla schiena e lo alza quando para.' },
+    genos: { k: 'neon', nome: 'Timelord', prezzo: 300, rara: 'Epica', sotto: 'Lancetta gigante, orologio e formiche', testo: 'Giaccone giallo, tuta a placche coi profili dorati e, al posto dell\'ombrello, una lancetta gigante nera. L\'orologio non si tocca.' },
+    etapo: { k: 'divina', nome: 'Luce Divina', prezzo: 450, rara: 'Leggendaria', testo: 'Armatura tutta d\'oro, coi raggi del sole incisi sul petto, e un alone di luce dietro i ricci.' },
+    kevin: { k: 'rame', nome: 'Andrea Rame', prezzo: 450, rara: 'Leggendaria', testo: 'Una statua viva: cappellino, occhiali, faccia e scarpe, tutto di rame dalla testa ai piedi.' }
   };
   let abito = ['', ''], RE = null, REG = null, AL = null;      // costumi in campo, replay in corso, registrazione della partita, allenamento
   const abitoBuono = function (id, k) { return COSTUMI[id] && COSTUMI[id].k === k ? k : ''; }, ritr = function (id, k) { return SB.ritratti[id + (k ? '-' + k : '')] || SB.ritratti[id]; };
@@ -67,7 +68,7 @@
     VOCI.forEach(function (v) { const d = $('#stats [data-k=' + v[1] + ']'), più = c.shot ? (c.shot[v[1]] || 0) * shotVisto : 0; d.querySelector('i').style.width = c[v[1]] * 5 + '%'; d.querySelector('u').style.width = più * 5 + '%'; d.querySelector('u').hidden = !più; const n = d.querySelector('span'); n.textContent = c[v[1]] + più; n.className = più ? 'su' : ''; });
     $('#mosseLott').innerHTML = '<b>Mossa</b><span>' + c.avanti + '</span><b>Speciale</b><span>' + c.speciale + '</span><b>Ultimate</b><span>' + c.ultimate + '</span>';
     const av = $('#avantiLott'), no9 = chiuso(id); av.classList.toggle('bloccato', no9); av.setAttribute('aria-disabled', no9); if (no9) av.innerHTML = LUCCHETTO + 'Battilo nel ' + delBoss(id).nome; else av.textContent = modo === 4 ? 'Sono pronto' : modo === 5 ? 'Al sacco' : modo === 3 ? 'Comincia' : turno === 0 ? 'Avanti' : 'Scegli l\'arena';
-    { const q = COSTUMI[id], ha = q && comprato(id); $('#abitoLott').hidden = !ha; if (ha) $('#abitoLott').querySelector('b').textContent = abito[turno] ? q.nome : 'Originale'; }
+    { const q = COSTUMI[id], ha = q && comprato(id); $('#abitoLott').hidden = !ha; if (ha) { $('#abitoLott').querySelector('b').textContent = abito[turno] ? q.nome : 'Originale'; $('#abitoLott').className = 'vuoto' + (abito[turno] ? ' ' + q.rara.toLowerCase() : ''); $('#abitoLott').querySelector('span').textContent = abito[turno] ? q.rara : 'Toccalo per cambiare'; } }
     if (inVetrina) mettiVetrina(recita);
   }
   // la tela del gioco si sposta sulla pedana del menu e poi torna nell'arena
@@ -452,7 +453,7 @@
   function shop() {
     $('#borsa').textContent = monete(); const g = $('#merce'); g.innerHTML = '';
     Object.keys(COSTUMI).forEach(function (id) { const q = COSTUMI[id], ha = comprato(id), su = indosso(id) === q.k, d = document.createElement('div'), b = document.createElement('button'), manca = q.prezzo - monete(); d.className = 'capo' + (ha ? ' mio' : ''); d.style.setProperty('--c', COLORE[id]);
-      d.innerHTML = '<div class="due9"><img alt=""><i></i><img alt=""></div><div class="dati"><small></small><h3></h3><p></p></div>'; const im = d.querySelectorAll('img'); im[0].src = SB.ritratti[id]; im[1].src = ritr(id, q.k); d.querySelector('small').textContent = 'Costume per ' + L[id].nome; d.querySelector('h3').textContent = q.nome; d.querySelector('p').textContent = q.testo;
+      d.classList.add(q.rara.toLowerCase()); d.innerHTML = '<em class="rara">' + q.rara + '</em><div class="due9"><img alt=""><i></i><img alt=""></div><div class="dati"><small></small><h3></h3><p></p></div>'; const im = d.querySelectorAll('img'); im[0].src = SB.ritratti[id]; im[1].src = ritr(id, q.k); d.querySelector('small').textContent = 'Costume per ' + L[id].nome; d.querySelector('h3').textContent = q.nome; d.querySelector('p').textContent = q.testo;
       b.className = su || !ha && manca > 0 ? 'vuoto' : 'pieno'; b.textContent = ha ? su ? 'Togli' : 'Indossa' : manca > 0 ? q.prezzo + ' monete: te ne mancano ' + manca : 'Compra per ' + q.prezzo + ' monete'; b.disabled = !ha && manca > 0;
       b.onclick = function () { if (ha) { indossa(id, su ? '' : q.k); SB.suoni.fai('tasto'); } else { if (monete() < q.prezzo) return; incassaMonete(-q.prezzo); const a = memoria.leggi('armadio') || {}; a[id] = q.k; memoria.scrivi('armadio', a); indossa(id, q.k); SB.suoni.fai('moneta'); } shop(); }; d.querySelector('.dati').appendChild(b); g.appendChild(d); });
     if (stato !== 'shop') mostra('shop');
