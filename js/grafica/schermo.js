@@ -1,11 +1,11 @@
 // ===== SCHERMO: dal 3D all'immagine finale. Sfondo, pozzanghere che riflettono i lottatori, bagliore, colore da cinema. =====
 // Se il telefono non ce la fa (o manca WebGL 2) si torna al disegno diretto: il gioco si vede sempre.
 SB.schermo = (function () {
-  let R, T = null, provino = null, scenaQ, camQ, quad, ma = {}, attivo = false, W = 0, H = 0;
+  let R, gl, T = null, provino = null, provinoPiano = null, scenaQ, camQ, quad, ma = {}, attivo = false, W = 0, H = 0;
   const VS = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
   const fa = function (un, fs) { return new THREE.ShaderMaterial({ uniforms: un, vertexShader: VS, fragmentShader: 'precision highp float;varying vec2 u;\n' + fs, depthTest: false, depthWrite: false }); };
   function avvia(r) {
-    R = r; scenaQ = new THREE.Scene(); camQ = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; scenaQ.add(quad);
+    R = r; gl = R.getContext(); scenaQ = new THREE.Scene(); camQ = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; scenaQ.add(quad);
     const ex = R.extensions; attivo = !!R.capabilities.isWebGL2 && !!(ex.get('EXT_color_buffer_float') || ex.get('EXT_color_buffer_half_float'));
     ma.luci = fa({ t: { value: null }, p: { value: new THREE.Vector2() } }, 'uniform sampler2D t;uniform vec2 p;vec4 k(vec2 o){vec4 c=texture2D(t,u+o*p);c.rgb=clamp(c.rgb,0.,6.);float l=max(c.r,max(c.g,c.b));c.rgb*=smoothstep(.86,1.25,l);return vec4(c.rgb/(1.+l*.5),1./(1.+l*.5));}void main(){vec4 s=k(vec2(-1.))+k(vec2(1.,-1.))+k(vec2(-1.,1.))+k(vec2(1.));gl_FragColor=vec4(s.rgb/s.a,1.);}');
     ma.sfoca = fa({ t: { value: null }, d: { value: new THREE.Vector2() } }, 'uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,u).rgb*.227;c+=(texture2D(t,u+d*1.385).rgb+texture2D(t,u-d*1.385).rgb)*.316;c+=(texture2D(t,u+d*3.23).rgb+texture2D(t,u-d*3.23).rgb)*.0703;gl_FragColor=vec4(c,1.);}');
@@ -22,28 +22,49 @@ SB.schermo = (function () {
       'c=max(c,0.);vec3 alto=.74+.26*(1.-exp(-(c-.74)/.34));c=mix(c,alto,step(.74,c));float l=dot(c,vec3(.299,.587,.114));c+=ombre*(1.-smoothstep(0.,.32,l));c=mix(vec3(l),c,1.06);' +
       'c=mix(c,c*c*(3.-2.*c),.12);c*=1.-(.34+luce*.16)*smoothstep(.10,.55,r2);if(bn>.5){float l=dot(c,vec3(.32,.5,.18));l=smoothstep(.0,1.12,l*.94);l*=.86+.14*sin(u.y*520.);l*=.96+.04*sin(t*47.);l+=(caso(gl_FragCoord.xy*.5+fract(t)*37.)-.5)*.09;c=vec3(l)*vec3(.97,.985,1.03);}c+=(caso(gl_FragCoord.xy+fract(t)*61.7)-.5)*.024;gl_FragColor=vec4(c,1.);}');
   }
-  function libera() { if (T) Object.keys(T).forEach(function (k) { T[k].dispose(); }); T = null; }
-  // i due strati di un fotogramma: colori piu' ampi di quelli dello schermo (servono al bagliore) e bordi lisci
-  const FORMATO = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false };
-  function strato(w, h) { const t = new THREE.WebGLMultisampleRenderTarget(w, h, Object.assign({ depthBuffer: true, stencilBuffer: true }, FORMATO)); t.samples = 4; return t; }
+  // Un fotogramma ha due strati: il fondale e i lottatori, con colori piu' ampi di quelli dello schermo (servono al bagliore) e
+  // bordi lisci, cioe' 4 campioni per pixel. Quella memoria e' la piu' cara di tutte, sul telefono: percio' ce n'e' una sola.
+  // Gli strati si disegnano uno dopo l'altro partendo da pulito, e alla fine di ognuno consegna() ne tiene solo l'immagine finita.
+  const FORMATO = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: false, stencilBuffer: false };
+  function multicampione(w, h) {
+    const m = { w: w, h: h, fb: gl.createFramebuffer(), pezzi: [] }, n = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)); R.state.bindFramebuffer(gl.FRAMEBUFFER, m.fb);
+    [[gl.RGBA16F, gl.COLOR_ATTACHMENT0], [gl.DEPTH24_STENCIL8, gl.DEPTH_STENCIL_ATTACHMENT]].forEach(function (q) { const b = gl.createRenderbuffer(); m.pezzi.push(b); gl.bindRenderbuffer(gl.RENDERBUFFER, b); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, q[0], w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, q[1], gl.RENDERBUFFER, b); });
+    gl.bindRenderbuffer(gl.RENDERBUFFER, null); m.buona = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; return m;
+  }
+  const piano = function (w, h) { return new THREE.WebGLRenderTarget(Math.max(2, w), Math.max(2, h), FORMATO); };
+  function strato(m) { const t = piano(m.w, m.h); R.setRenderTarget(t); t.multi = m; t.copia = R.properties.get(t).__webglFramebuffer; return t; }
+  // si disegna nella memoria a 4 campioni (e poi si consegna) o dritti nella texture finale: Three.js guarda solo questo campo
+  function liscio(t, si) { R.properties.get(t).__webglFramebuffer = si ? t.multi.fb : t.copia; }
+  function consegna(t) {
+    const m = t.multi, S = R.state; S.bindFramebuffer(gl.READ_FRAMEBUFFER, m.fb); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.DEPTH_STENCIL_ATTACHMENT]);      // la profondita' non serve piu': inutile salvarla
+    S.bindFramebuffer(gl.DRAW_FRAMEBUFFER, t.copia); gl.blitFramebuffer(0, 0, m.w, m.h, 0, 0, m.w, m.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); S.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+  }
+  function libera() {
+    if (!T) return; const m = T.scena.multi; [T.fondo, T.scena].forEach(function (t) { liscio(t, false); });
+    Object.keys(T).forEach(function (k) { T[k].dispose(); }); T = null; gl.deleteFramebuffer(m.fb); m.pezzi.forEach(function (b) { gl.deleteRenderbuffer(b); }); R.setRenderTarget(null);
+  }
   function misura(w, h) {
     W = Math.max(2, Math.round(w)); H = Math.max(2, Math.round(h)); libera(); if (!attivo) return;
-    const p = function (k) { return new THREE.WebGLRenderTarget(Math.max(2, W >> k), Math.max(2, H >> k), Object.assign({ depthBuffer: false, stencilBuffer: false }, FORMATO)); };
-    try { T = { fondo: strato(W, H), scena: strato(W, H), a1: p(2), b1: p(2), a2: p(4), b2: p(4) }; } catch (e) { attivo = false; T = null; return; }
-    R.setRenderTarget(T.scena); const gl = R.getContext(); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { attivo = false; libera(); } R.setRenderTarget(null);
+    try { const m = multicampione(W, H); T = { fondo: strato(m), scena: strato(m), a1: piano(W >> 2, H >> 2), b1: piano(W >> 2, H >> 2), a2: piano(W >> 4, H >> 4), b2: piano(W >> 4, H >> 4) }; liscio(T.scena, true); if (!m.buona) { libera(); attivo = false; } } catch (e) { attivo = false; T = null; }
+    R.setRenderTarget(null);
+  }
+  // due francobolli con gli stessi formati degli strati, per provare i materiali prima della partita (vedi preparazione.js)
+  function prova(liscia) {
+    if (!attivo) return null; if (!provino) { provino = strato(multicampione(4, 4)); liscio(provino, true); provinoPiano = piano(4, 4); }
+    return liscia ? provino : provinoPiano;
   }
   function passo(m, dove) { quad.material = m; R.setRenderTarget(dove || null); R.render(scenaQ, camQ); }
   // dietro() disegna sfondo e passanti, davanti() i lottatori su trasparente
   function disegna(dietro, davanti, X) {
     if (!attivo || !T) { R.setRenderTarget(null); R.clear(); dietro(); R.clearDepth(); davanti(); return; }
     try {
-      R.setRenderTarget(T.fondo); R.setClearColor(0x000000, 1); R.clear(); dietro();
-      R.setRenderTarget(T.scena); R.setClearColor(0x000000, 0); R.clear(); davanti();
+      liscio(T.fondo, !X.film); R.setRenderTarget(T.fondo); R.setClearColor(0x000000, 1); R.clear(); dietro(); if (!X.film) consegna(T.fondo);      // la ripresa da vicino e' un rettangolo solo, senza bordi da lisciare
+      R.setRenderTarget(T.scena); R.setClearColor(0x000000, 0); R.clear(); davanti(); consegna(T.scena);
       ma.luci.uniforms.t.value = T.scena.texture; ma.luci.uniforms.p.value.set(1.5 / W, 1.5 / H); passo(ma.luci, T.a1);
       const f = function (da, a, x, y, n) { ma.sfoca.uniforms.t.value = da.texture; ma.sfoca.uniforms.d.value.set(x / n.width, y / n.height); passo(ma.sfoca, a); };
       f(T.a1, T.b1, 1, 0, T.a1); f(T.b1, T.a1, 0, 1, T.a1); f(T.a1, T.a2, 1.4, 0, T.a1); f(T.a2, T.b2, 0, 1.3, T.a2); f(T.b2, T.a2, 1.3, 0, T.a2); f(T.a2, T.b2, 2.6, 0, T.a2); f(T.b2, T.a2, 0, 2.6, T.a2);
       const U = ma.fine.uniforms; U.f.value = T.fondo.texture; U.s.value = T.scena.texture; U.b1.value = T.a1.texture; U.b2.value = T.a2.texture; U.m.value = X.mappa; U.r.value.copy(X.rett); U.v0.value = X.v0; U.film.value = X.film || 0; U.bn.value = X.bn || 0; U.pend.value = X.pend || 0; U.t.value = X.t % 100; U.urto.value = X.urto; U.luce.value = X.luce; U.asp.value = W / H; U.ombre.value.copy(X.ombre); passo(ma.fine, null);
     } catch (e) { console.warn('[schermo]', e); attivo = false; R.setRenderTarget(null); }
   }
-  return { avvia: avvia, misura: misura, disegna: disegna, semplice: function () { attivo = false; libera(); }, get attivo() { return attivo && !!T; }, get provino() { return provino || (attivo ? provino = strato(4, 4) : null); } };
+  return { avvia: avvia, misura: misura, disegna: disegna, semplice: function () { attivo = false; libera(); }, get attivo() { return attivo && !!T; }, prova: prova };
 })();

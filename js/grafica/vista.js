@@ -368,7 +368,7 @@ SB.vista = (function () {
       const crea = occorrente(a, b).reduce(function (p, f) { return p.then(function () { if (vale()) { f(); return P1.respiro(); } }); }, Promise.resolve());
       return promessa = crea.then(function () {
         if (!vale()) return; const corpi = Object.keys(magazzino).map(function (k) { return magazzino[k]; }).filter(function (A) { return !A.c || A.i >= 2 || A === attore(0, a) || A === attore(1, b); }).map(function (A) { return A.c ? A.c.perno : A; });
-        if (R.capabilities.isWebGL2) creaFilm(); return Promise.all([P1.prepara(S, cam, [S].concat(corpi), vale), scenaG && P1.prepara(scenaG, camF, [scenaG], vale), P1.prepara(scenaF, camF, [scenaF], vale)]);
+        if (R.capabilities.isWebGL2) creaFilm(); return Promise.all([P1.prepara(S, cam, [S].concat(corpi), vale), scenaG && P1.prepara(scenaG, camF, [scenaG], vale, true), P1.prepara(scenaF, camF, [scenaF], vale)]);
       }).catch(function (e) { console.warn('[pronta]', e); });
     };
     f.lascia = function () { giro++; promessa = null; };      // si e' tornati a scegliere: il lavoro rimasto non serve piu'
