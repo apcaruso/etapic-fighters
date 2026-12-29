@@ -7,6 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0b0812">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="immagini/icone/icona-180.png"><link rel="icon" href="immagini/icone/icona-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Etapic Fighters"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- le prime cose che si vedono: il titolo e la prima coppia del menu (COPPIE[0] in js/gioco.js) -->
+<link rel="preload" as="image" href="immagini/logo.webp">
+<link rel="preload" as="image" href="immagini/ritratti/kevin.webp?v=f2d7456c">
+<link rel="preload" as="image" href="immagini/ritratti/peter.webp?v=72d02adf">
 <link rel="stylesheet" href="css/carattere-anton.css">
 <link rel="stylesheet" href="css/stile.css">
 <script defer src="js/librerie/three.min.js"></script>
@@ -30,7 +34,7 @@
 <section class="schermo chiuso" data-nome="menu">
  <div class="meta sinistra"></div><div class="meta fuoco"></div><div class="raggi"></div>
  <div id="bagliore"></div><div class="ballo" id="baA"><img class="sfidante" id="sfA" alt=""></div><div class="ballo" id="baB"><img class="sfidante" id="sfB" alt=""></div><div id="fulmine"><div class="lampo"></div></div><div class="velo"></div>
- <h1 id="insegna"><img id="logo" alt="Ultimate Etapic Fighters"></h1>
+ <h1 id="insegna"><img id="logo" src="immagini/logo.webp" alt="Ultimate Etapic Fighters"></h1>
  <div id="nomi" aria-hidden="true"><span id="nA"></span><i id="vs">VS</i><span id="nB"></span></div>
  <div id="azioni"><button class="pieno" id="uno">Gioca contro il computer</button><div class="riga"><button class="vuoto" id="torneo">Torneo</button><button class="vuoto" id="online" hidden>Online</button></div><div class="riga"><button class="vuoto" id="due">In due su un PC</button><button class="vuoto" id="come">Come si gioca</button></div><div class="riga"><button class="vuoto" id="allena">Allenamento</button><button class="vuoto" id="shop">Shop</button></div></div>
  <button id="tocca"><span>Tocca per iniziare</span></button><div class="bianco"></div>
@@ -42,6 +46,19 @@
   </div>
   <button class="pieno" id="start">Premi START per cominciare</button>
  </div></div>
+ <script>
+ // Qui la pagina si vede gia', ma il gioco sta ancora arrivando. Due cose non possono aspettarlo:
+ (function () {
+   // 1. l'avviso su come salvare il gioco: a chi l'ha aperto dalla schermata Home non serve, e su Android i suoi passi vanno per primi
+   const avviso = document.getElementById('salva'), come = function (m) { return matchMedia('(display-mode: ' + m + ')').matches; };
+   if (navigator.standalone || come('standalone') || come('fullscreen')) avviso.hidden = true;
+   else if (/Android/i.test(navigator.userAgent)) avviso.querySelector('.passi').prepend(document.getElementById('pAndroid'));
+   // 2. un tocco dato troppo presto non va perso: gioco.js lo ripete appena e' pronto
+   const segna = function (e) { const b = e.target.closest('#start, #tocca'); if (b) window.toccoPresto.quale = b.id; };
+   window.toccoPresto = { quale: '', basta: function () { document.removeEventListener('click', segna, true); return this.quale; } };
+   document.addEventListener('click', segna, true);
+ })();
+ </script>
 </section>
 
 <section class="schermo" data-nome="lottatori" hidden><div class="scelta">

@@ -48,7 +48,15 @@
   const LUCCHETTO = '<svg class="lucchetto" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M4.5 10.5h15v11h-15z" fill="currentColor"/><path d="M12 14.2v3.6" stroke="#140e20" stroke-width="2.4" stroke-linecap="round"/></svg>';
   let inVetrina = false, scaldati = [];
   const mini = function (k) { return SB.mini ? SB.mini[k] : SB.ritratti[k].replace('ritratti/', 'ritratti/mini/'); };
-  function lottatori() { shotVisto = 0; abito = [indosso(scelta[0]), '']; [0, 1].forEach(function (i) { if (chiuso(scelta[i])) scelta[i] = liberi().filter(function (id) { return id !== scelta[1 - i]; })[0]; });
+  // ---------- scorte: le immagini della prossima schermata si scaricano prima, una alla volta, per non togliere rete a chi serve adesso ----------
+  const scorta = {}; let fila = Promise.resolve();
+  function scorte(lista, vale) {
+    lista.forEach(function (u) { fila = fila.then(function () {
+      if (scorta[u] || vale && !vale()) return; return new Promise(function (ok) { const i = scorta[u] = new Image(); i.onload = ok; i.onerror = function () { delete scorta[u]; ok(); }; i.src = u; });
+    }); });
+  }
+  const sfondoDi = function (coda) { return ARENE.map(function (a, i) { return SB.immagini[i + coda]; }); };
+  function lottatori() { SB.suoni.luogo(-1); SB.suoni.scarica(); scorte(sfondoDi('-accesa')); shotVisto = 0; abito = [indosso(scelta[0]), '']; [0, 1].forEach(function (i) { if (chiuso(scelta[i])) scelta[i] = liberi().filter(function (id) { return id !== scelta[1 - i]; })[0]; });
     const g = $('#griglia'); g.innerHTML = '';
     IDS.forEach(function (id) { const b = document.createElement('button'); b.className = 'carta'; b.dataset.id = id; b.setAttribute('aria-label', L[id].nome); b.style.setProperty('--c', COLORE[id]); b.innerHTML = '<img alt="" src="' + mini(id) + '">'; b.onclick = function () { scegli(id); };
       if (chiuso(id)) { b.classList.add('chiusa'); b.setAttribute('aria-label', L[id].nome + ', bloccato'); b.innerHTML += LUCCHETTO; } g.appendChild(b); });
@@ -74,7 +82,7 @@
   // la tela del gioco si sposta sulla pedana del menu e poi torna nell'arena
   function mettiVetrina(recita) { const id = scelta[turno]; SB.vista.vesti(0, id, abito[turno]); SB.vista.vetrina.metti(id, COLORE[id], shotVisto, recita); const L9 = IDS, n = L9.indexOf(id); scaldati = [L9[(n + 1) % L9.length], L9[(n + L9.length - 1) % L9.length]]; }
   function vetrina(si) {
-    if (si === inVetrina) return; if (si) anticipo++; inVetrina = si; const t = $('#tela');
+    if (si === inVetrina) return; if (si) { anticipo++; SB.suoni.richiudi(); } inVetrina = si; const t = $('#tela');
     if (si) { $('#palco').prepend(t); SB.vista.vetrina.entra(); misura(); mettiVetrina(true); } else { $('#scena').prepend(t); SB.vista.vetrina.esci(); }
   }
   // chi ha comprato il costume lo cambia toccando il personaggio (o il pulsantino): originale, costume, originale...
@@ -89,7 +97,7 @@
   // appena si sa chi combatte si comincia a preparare la partita, mentre il giocatore guarda ancora le arene o il tabellone
   let anticipo = 0;
   function anticipa(chi, che, dove) { const n = ++anticipo; setTimeout(function () { if (n !== anticipo) return; vestiti(chi, che); SB.vista.pronta(chi[0], chi[1]); if (dove >= 0) SB.vista.sfondi(dove); }, 250); }
-  function arene() { anticipa(scelta.slice(), abito.slice()); $('#bravure').hidden = modo === 4; mostraEventi(); SB.suoni.preparaVoci(scelta); SB.suoni.scarica(); const g = $('#arene'); g.innerHTML = ''; ARENE.forEach(function (a, i) { const b = document.createElement('button'), Q = i === 6 ? TORNEI.luce : i === 7 ? TORNEI.ombre : null, no9 = Q && !sbloccato(Q.boss); b.className = 'luogo' + (no9 ? ' chiusa' : ''); b.innerHTML = '<img alt="" src="' + SB.immagini[i + '-accesa'] + '">' + (no9 ? LUCCHETTO : '') + '<span><b>' + a[0] + '</b>' + (no9 ? 'Vinci il ' + Q.nome + ' per sbloccarla' : a[1]) + '</span>'; if (no9) b.setAttribute('aria-disabled', 'true'); b.onclick = function () { if (no9) { SB.suoni.fai('parata'); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; } arena = i; if (modo === 4) lancia(); else comincia(); }; g.appendChild(b); }); }
+  function arene() { anticipa(scelta.slice(), abito.slice()); $('#bravure').hidden = modo === 4; mostraEventi(); SB.suoni.luogo(-1); SB.suoni.preparaVoci(scelta); SB.suoni.apri().then(function () { scorte(sfondoDi(''), function () { return stato === 'arene'; }); }); const g = $('#arene'); g.innerHTML = ''; ARENE.forEach(function (a, i) { const b = document.createElement('button'), Q = i === 6 ? TORNEI.luce : i === 7 ? TORNEI.ombre : null, no9 = Q && !sbloccato(Q.boss); b.className = 'luogo' + (no9 ? ' chiusa' : ''); b.innerHTML = '<img alt="" src="' + SB.immagini[i + '-accesa'] + '">' + (no9 ? LUCCHETTO : '') + '<span><b>' + a[0] + '</b>' + (no9 ? 'Vinci il ' + Q.nome + ' per sbloccarla' : a[1]) + '</span>'; if (no9) b.setAttribute('aria-disabled', 'true'); b.onclick = function () { if (no9) { SB.suoni.fai('parata'); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; } arena = i; if (modo === 4) lancia(); else comincia(); }; g.appendChild(b); }); }
 
   // ---------- torneo: cinque avversari a caso, sempre piu' bravi, e un boss. Il progresso resta salvato ----------
   let torneoQ = 'luce';      // se il torneo lo fa proprio il suo boss, in finale trova un lottatore a caso potenziato
@@ -119,7 +127,7 @@
     torneoQ = T.tipo; const lui = T.lista[T.n], boss = T.n === 5; $('.schermo[data-nome=tabellone]').dataset.torneo = torneoQ; $('#tabNome').textContent = TORNEI[torneoQ].nome; $('#tabTitolo').textContent = boss ? 'La finale' : 'Incontro ' + (T.n + 1) + ' di 5'; const s = $('#tabScala'); s.innerHTML = '';
     T.lista.forEach(function (id, i) { const b = document.createElement('div'); b.className = (i < T.n ? 'vinto ' : i === T.n ? 'ora ' : '') + (i === 5 ? 'boss' : ''); if (i <= T.n && !(i === 5 && i > T.n)) { const im = document.createElement('img'); im.alt = L[id].nome; im.src = mini(id); b.appendChild(im); } else b.textContent = i === 5 ? 'BOSS' : '?'; if (i === 5 && i > T.n) b.style.fontSize = '17px'; s.appendChild(b); });
     $('#tabIo').src = ritr(T.io, T.ab); $('#tabLui').src = SB.ritratti[lui]; $('#tabTesto').textContent = (boss ? 'Il boss è ' : 'Ti aspetta ') + L[lui].nome + ', ' + ARENE[T.luoghi[T.n]][0] + '. ' + ['Facile, per scaldarti.', 'Comincia a fare sul serio.', 'Comincia a fare sul serio.', 'Qui picchiano forte.', 'Qui picchiano forte.', lui === TORNEI[torneoQ].boss ? TORNEI[torneoQ].sfida : 'Ha più vita e colpi più pesanti.'][T.n];
-    $('#tabNuovo').hidden = !(T.n || T.prove); SB.suoni.preparaVoci([T.io, lui]); SB.suoni.luogo(T.luoghi[T.n]); SB.suoni.scarica(); mostra('tabellone'); anticipa([T.io, lui], [comprato(T.io) ? T.ab : '', ''], T.luoghi[T.n]);
+    $('#tabNuovo').hidden = !(T.n || T.prove); SB.suoni.preparaVoci([T.io, lui]); SB.suoni.luogo(T.luoghi[T.n]); SB.suoni.apri(); mostra('tabellone'); anticipa([T.io, lui], [comprato(T.io) ? T.ab : '', ''], T.luoghi[T.n]);
   }
   function combatti() { modo = 3; scelta = [T.io, T.lista[T.n]]; abito = [abitoBuono(T.io, comprato(T.io) ? T.ab : ''), '']; arena = T.luoghi[T.n]; comincia(); }
   function esitoTorneo(v) {      // dopo l'incontro: avanti, riprova, o campione
@@ -412,7 +420,7 @@
     }
   }
   function grandeMossa(t, i, ulti) { const n = $('#mossa'); n.textContent = t; n.className = (i ? 'destra ' : 'sinistra ') + (ulti ? 'ulti ' : ''); void n.offsetWidth; n.classList.add('via'); }
-  function fine(v) { const g9 = premia(v); if (modo === 3 && esitoTorneo(v)) return; $('#guadagno').hidden = !g9; if (g9) $('#guadagno').textContent = '+' + g9 + ' monete. Ne hai ' + monete(); $('#rivedi').hidden = !REG || !REG.fine; $('#ancora').disabled = false; $('#ancora').textContent = modo === 3 ? 'Riprova l\'incontro' : 'Rivincita'; $('#cambia').hidden = modo === 3; $('#casa').textContent = modo === 4 ? 'Torna in sala' : 'Menù'; const V = P.f[v]; $('#ritrattoFine').src = abito[v] ? ritr(V.id, abito[v]) : SB.ritratti[V.id + (V.shot || '')]; $('#chiVince').textContent = V.base.nome; $('#comeVince').textContent = 'vince ' + P.vinti[v] + ' a ' + P.vinti[1 - v] + (modo !== 2 ? (v === io ? '. Bravo!' : '. Riprova.') : ''); SB.suoni.musica(false); SB.suoni.panino(false); mostra('fine'); if (O && O.riv && O.riv[1 - O.io]) seRivincita(); }
+  function fine(v) { SB.suoni.scarica(); const g9 = premia(v); if (modo === 3 && esitoTorneo(v)) return; $('#guadagno').hidden = !g9; if (g9) $('#guadagno').textContent = '+' + g9 + ' monete. Ne hai ' + monete(); $('#rivedi').hidden = !REG || !REG.fine; $('#ancora').disabled = false; $('#ancora').textContent = modo === 3 ? 'Riprova l\'incontro' : 'Rivincita'; $('#cambia').hidden = modo === 3; $('#casa').textContent = modo === 4 ? 'Torna in sala' : 'Menù'; const V = P.f[v]; $('#ritrattoFine').src = abito[v] ? ritr(V.id, abito[v]) : SB.ritratti[V.id + (V.shot || '')]; $('#chiVince').textContent = V.base.nome; $('#comeVince').textContent = 'vince ' + P.vinti[v] + ' a ' + P.vinti[1 - v] + (modo !== 2 ? (v === io ? '. Bravo!' : '. Riprova.') : ''); SB.suoni.musica(false); SB.suoni.panino(false); mostra('fine'); if (O && O.riv && O.riv[1 - O.io]) seRivincita(); }
 
   // ---------- misure e ciclo ----------
   function misura() { if (RE) { misuraReplay(); return; } if (inVetrina) { const p = $('#palco'), q = $('#fianco'), a = Math.max(1, p.clientWidth); SB.vista.vetrina.misura(a, Math.max(1, p.clientHeight), Math.min(2.5, Math.max(1.5, window.devicePixelRatio || 1)), (a - q.offsetWidth) / 2 / a); return; } const s = $('#scena'), w = Math.max(1, s.clientWidth), h = Math.max(1, s.clientHeight); SB.vista.misura(w, h, dpr); }
@@ -536,8 +544,8 @@
   let invitato = false;
   function pulsanti() {
     const click = function (s, f) { document.querySelectorAll(s).forEach(function (b) { b.addEventListener('click', function (e) { SB.suoni.avvia(); SB.suoni.fai('tasto'); f(e, b); }); }); };
-    // l'avviso all'inizio: come salvare il gioco sulla schermata Home. Se e' gia' aperto da li' non serve
-    { const gia = navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches, av = $('#salva'), android = /Android/i.test(navigator.userAgent); if (gia) av.hidden = true; else { if (android) av.querySelector('.passi').prepend($('#pAndroid')); $('#start').focus({ preventScroll: true }); } click('#start', function () { av.hidden = true; $('#tocca').click(); }); }
+    // l'avviso all'inizio: come salvare il gioco sulla schermata Home (se e' gia' aperto da li' lo toglie index.html, prima che si veda)
+    { const av = $('#salva'); if (!av.hidden) $('#start').focus({ preventScroll: true }); click('#start', function () { av.hidden = true; $('#tocca').click(); }); }
     click('#tocca', function () { SB.suoni.fai('ko'); SB.suoni.fai('potenzia'); $('.schermo[data-nome=menu]').classList.remove('chiuso'); { const k = SB.rete && new URLSearchParams(location.search).get('stanza'); if (k && !invitato) { invitato = true; paginaOnline(''); $('#codiceIn').value = k.slice(0, 4); if ($('#nomeIn').value.trim()) entraStanza(k); else scrivi('Scrivi il tuo nome e tocca Entra.'); return; } } const b = $('.bianco'); b.classList.remove('via'); void b.offsetWidth; b.classList.add('via'); $('#uno').focus({ preventScroll: true }); });
     click('#uno', function () { modo = 1; turno = 0; lottatori(); mostra('lottatori'); }); click('#due', function () { modo = 2; turno = 0; lottatori(); mostra('lottatori'); });
     const nuovo = function () { modo = 3; turno = 0; lottatori(); mostra('lottatori'); };
@@ -586,9 +594,11 @@
     S2('#vs', 'scale(' + (1 + (0.16 * colpo + 0.14 * cassa) * f) + ')'); const s = $('#tocca span'); s.style.opacity = 0.3 + 0.7 * Math.exp(-u * 2.2); s.style.transform = 'scale(' + (1 + 0.05 * colpo * f) + ')';
   }
   function via() {
-    pulsanti(); $('#logo').src = SB.logo; sfida(); requestAnimationFrame(balla); setTimeout(function () { SB.suoni.avvia(); }, 400);
+    pulsanti(); sfida(); requestAnimationFrame(balla); setTimeout(function () { SB.suoni.avvia(); }, 400);
     try { SB.vista.avvia($('#tela')); } catch (e) { $('#errore').hidden = false; $('#errore').textContent = 'Questo browser non riesce a disegnare il 3D. Prova con Safari o Chrome aggiornati.'; return; }
     dpr = Math.min(2, window.devicePixelRatio || 1); mostra('menu'); requestAnimationFrame(ciclo);
+    const presto = toccoPresto.basta(); if (presto) $('#' + presto).click();
+    setTimeout(function () { scorte(Object.keys(SB.mini).map(function (k) { return SB.mini[k]; })); }, 500);
   }
   SB.prova = { avanza: avanza, evento: evento, ferma: function () { ferma = true; }, premi: function (i, k, su) { if (su === false) presi[i].delete(k); else { presi[i].add(k); premuti[i].add(k); } }, get P() { return P; }, get O() { return O; }, get RE() { return RE; }, get REG() { return REG; }, get AL() { return AL; }, replay: replay, get stato() { return stato; } };
   via();
