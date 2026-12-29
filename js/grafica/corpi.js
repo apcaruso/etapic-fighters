@@ -1,4 +1,4 @@
-// ===== CORPI: i quattro lottatori e i loro oggetti, sopra il ragazzo low-poly di AMBERBOUND =====
+// ===== CORPI: i lottatori, i costumi e i loro oggetti, sopra il ragazzo low-poly di Ambra (js/ambra) =====
 SB.corpi=(function(){
 let S=new THREE.Group();const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const M=(col,em)=>new THREE.MeshPhongMaterial({color:col,emissive:em||0,flatShading:true,shininess:0,specular:0});
@@ -212,7 +212,6 @@ for(let i=0;i<4;i++){const a=Math.PI/4+i*Math.PI/2,X=Math.cos(a)*.3,Z=Math.sin(a
 CY(g,ne,.012,.012,.1,5,0,-.1,0);[-1,1].forEach(l=>BX(g,ne,.012,.07,.03,l*.026,-.175,0,l*.12));BX(g,ne,.07,.012,.03,0,-.143,0);
 g.updateMatrixWorld(true);return g}
 function canna(o,x,y,z,rz){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.z=rz;o.add(g);CY(g,M(0xefe8d6,0x2a2620),.0135,.0085,.17,7,0,0,0);CY(g,M(0xc9a56a),.0088,.0085,.035,7,0,-.095,0);CY(g,LU(0xff6a1a),.0135,.0135,.014,7,0,.092,0);g.updateMatrixWorld(true);return g.localToWorld(V(0,.1,0))}
-function fumo(P,n,dx){for(let i=0;i<n;i++){const t=i/n,m=new THREE.Mesh(new THREE.IcosahedronGeometry(.014+t*.05,0),new THREE.MeshBasicMaterial({color:0xb9aed0,transparent:true,opacity:.5*(1-t)+.08}));m.position.set(P.x+dx*t+Math.sin(i*1.5)*.03,P.y+.03+t*.42,P.z);m.rotation.set(i,i*2,0);S.add(m)}}
 function testo(t,x,y,z,h,col){const c=document.createElement('canvas');c.width=1024;c.height=128;const g=c.getContext('2d');g.font='bold 100px "Liberation Sans Narrow",Arial';g.textAlign='center';g.textBaseline='middle';g.lineWidth=16;g.lineJoin='round';g.strokeStyle='#0c0814';g.strokeText(t,512,66);g.fillStyle=col;g.fillText(t,512,66);const m=new THREE.Mesh(new THREE.PlaneGeometry(h*8,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,fog:false}));m.position.set(x,y,z);S.add(m)}
 function etapitron(x,z,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;S.add(g);const a=M(0x4b4763),b=M(0x2a2639),c=M(0x6c6788),am=M(0xffbe14,0x4a3000);
 [-1,1].forEach(l=>{BX(g,b,.46,.2,.66,l*.36,.1,.06);BX(g,am,.47,.035,.67,l*.36,.03,.06);CY(g,a,.15,.2,.52,7,l*.36,.44,0);CY(g,am,.2,.2,.2,8,l*.35,.74,0,0,Math.PI/2);CY(g,c,.14,.13,.4,7,l*.33,.97,0);
@@ -535,7 +534,6 @@ const H=new THREE.Group();T.add(H);const add=(g,m,x=0,y=0,z=0,o=H)=>{const k=new
 const viso=(q,tx,lati)=>{const G=S2.loft(q.map(p=>({h:p[0],rx:p[1],rz:p[2],z:p[3]})),{lati:lati||18,esp:2.3}),p=G.attributes.position,u=G.attributes.uv;for(let i=0;i<p.count;i++){const z=p.getZ(i);z<.01?u.setXY(i,.5,.6):u.setXY(i,(p.getX(i)+.09)/.18,1-(.245-p.getY(i))/.26)}add(G,new THREE.MeshPhongMaterial({map:tx,emissive:0x261812,emissiveMap:tx,flatShading:true,specular:0,shininess:0}))};
 const naso=(col,w,y,z)=>{const g=new THREE.BufferGeometry(),a=[0,.121,.107],l=[-w,y,.106],rr=[w,y,.106],t=[0,y+.005,z],tl=[-w*.56,y+.004,z-.007],tr=[w*.56,y+.004,z-.007],q=[0,y-.0065,.111];g.setAttribute('position',new THREE.Float32BufferAttribute([a,l,tl,a,tl,t,a,t,tr,a,tr,rr,l,q,tl,tl,q,t,t,q,tr,tr,q,rr].flat(),3));g.computeVertexNormals();add(g,new THREE.MeshPhongMaterial({color:col,emissive:0x1a0d08,flatShading:true,side:2,specular:0}))};
 return{Q,S2,T,b,H,add,lo,viso,naso}}
-function triangoli(q,f,m,add,o){const a=[];f.forEach(i=>a.push(...q[i]));const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));g.computeVertexNormals();return add(g,m,0,0,0,o)}
 const PELLE_VON=[0xc9a08c,0x1a0f0a],PELLE_MAURO=[0xd99b80,0x1c0d08],PELLE_GUANTI=[0x2b2a2f,0x08080a];
 function VON(r){const{Q,S2,b,H,add,lo,viso,naso}=vesti(r),pe=M(...PELLE_VON);H.scale.set(1.03,1.08,1.04);H.position.y=.003;
 viso([[-.012,.03,.03,.074],[.004,.046,.05,.061],[.03,.0605,.069,.045],[.056,.0675,.081,.032],[.086,.0725,.089,.021],[.112,.0725,.09,.018],[.135,.073,.093,.017],[.165,.0715,.09,.013],[.2,.062,.079,.008],[.225,.034,.049,.004]],voltoVon());naso(0xc49a86,.0172,.0675,.135);

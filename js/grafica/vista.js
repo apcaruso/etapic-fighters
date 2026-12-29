@@ -1,4 +1,19 @@
 // ===== VISTA: disegna la partita. Lo sfondo e' un'immagine fissa vista dalla stessa telecamera, i lottatori sono in 3D vero. =====
+// Il motore (js/lotta/motore.js) decide che cosa succede; la vista lo guarda e lo disegna, senza mai cambiarlo.
+// Le sezioni, in ordine (si trovano cercando "// ------"):
+//   luci e vita di ogni arena     mettiArena(n), e VITA: passanti, animali, lampade di ogni posto
+//   effetti                       scintille, macchie, aloni, fumo
+//   un lottatore in scena         attore(i, id): il corpo, preso dal magazzino o costruito
+//   l'occorrente                  tutto quello che puo' comparire in una partita, creato PRIMA che cominci
+//   Ricky, Von                    la tela, le bombe
+//   Umiliazione Letale            la regia, poi una sezione per ogni umiliazione
+//   balletti di vittoria          anima(...) e' la funzione che muove un lottatore a ogni fotogramma
+//   quello che succede            evento(e): gli avvisi del motore diventano effetti
+//   telecamera, regia da cinema, sacco da allenamento, arena che interviene
+//   disegna(P, dt)                un fotogramma: posizioni, effetti, telecamera, e poi SB.schermo compone l'immagine
+//   vetrina                       il lottatore sulla pedana del menu
+// Un effetto nuovo va creato in una funzione creaQualcosa() e messo nell'elenco di occorrente(): se nasce a partita
+// iniziata, il telefono si ferma un attimo a prepararlo e il giocatore vede uno scatto.
 SB.vista = (function () {
   const V = function (x, y, z) { return new THREE.Vector3(x, y, z); }, K = SB.pose.K, NK = SB.pose.N.length, LARGO = 11.25, U = SB.corpi.oggetti;
   // luce che si somma senza toccare la trasparenza: serve per comporre i lottatori sopra lo sfondo

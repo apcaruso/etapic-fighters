@@ -8,28 +8,28 @@ window.SB = window.SB || {};
 SB.immagini = {
   "0": "immagini/arene/0.jpg?v=d30fa34c",
   "0-accesa": "immagini/arene/0-accesa.jpg?v=1b5766b8",
-  "0-acqua": "immagini/arene/0-acqua.jpg",
+  "0-acqua": "immagini/arene/0-acqua.jpg?v=f9b5b095",
   "1": "immagini/arene/1.jpg?v=4772d888",
   "1-accesa": "immagini/arene/1-accesa.jpg?v=76ce1759",
-  "1-acqua": "immagini/arene/1-acqua.jpg",
+  "1-acqua": "immagini/arene/1-acqua.jpg?v=f7222770",
   "2": "immagini/arene/2.jpg?v=115cfc0d",
   "2-accesa": "immagini/arene/2-accesa.jpg?v=ced41d10",
-  "2-acqua": "immagini/arene/2-acqua.jpg",
+  "2-acqua": "immagini/arene/2-acqua.jpg?v=ff788437",
   "3": "immagini/arene/3.jpg?v=307c52d3",
   "3-accesa": "immagini/arene/3-accesa.jpg?v=6be4194d",
-  "3-acqua": "immagini/arene/3-acqua.jpg",
+  "3-acqua": "immagini/arene/3-acqua.jpg?v=82784701",
   "4": "immagini/arene/4.jpg?v=883f8c82",
   "4-accesa": "immagini/arene/4-accesa.jpg?v=6569a253",
-  "4-acqua": "immagini/arene/4-acqua.jpg",
+  "4-acqua": "immagini/arene/4-acqua.jpg?v=5618f2ae",
   "5": "immagini/arene/5.jpg?v=b26b1fb9",
   "5-accesa": "immagini/arene/5-accesa.jpg?v=6a6f00dc",
-  "5-acqua": "immagini/arene/5-acqua.jpg",
+  "5-acqua": "immagini/arene/5-acqua.jpg?v=eab21aff",
   "6": "immagini/arene/6.jpg?v=b9304739",
   "6-accesa": "immagini/arene/6-accesa.jpg?v=37733c89",
-  "6-acqua": "immagini/arene/6-acqua.jpg",
+  "6-acqua": "immagini/arene/6-acqua.jpg?v=e3dda80b",
   "7": "immagini/arene/7.jpg?v=86774f64",
   "7-accesa": "immagini/arene/7-accesa.jpg?v=e0af37de",
-  "7-acqua": "immagini/arene/7-acqua.jpg"
+  "7-acqua": "immagini/arene/7-acqua.jpg?v=9a74a751"
 };
 SB.ritratti = {
   "genos": "immagini/ritratti/genos.webp?v=d28de5b6",
@@ -57,30 +57,30 @@ SB.ritratti = {
 };
 // i ritratti piccoli della griglia di scelta e del tabellone
 SB.mini = {
-  "genos": "immagini/ritratti/mini/genos.webp",
-  "herzeg": "immagini/ritratti/mini/herzeg.webp",
-  "johan": "immagini/ritratti/mini/johan.webp",
-  "cappels": "immagini/ritratti/mini/cappels.webp",
-  "ricky": "immagini/ritratti/mini/ricky.webp",
-  "emma": "immagini/ritratti/mini/emma.webp",
-  "arbi": "immagini/ritratti/mini/arbi.webp",
-  "von": "immagini/ritratti/mini/von.webp",
-  "lorenza": "immagini/ritratti/mini/lorenza.webp",
-  "kiai": "immagini/ritratti/mini/kiai.webp",
-  "peter": "immagini/ritratti/mini/peter.webp",
-  "kevin": "immagini/ritratti/mini/kevin.webp",
-  "etapo": "immagini/ritratti/mini/etapo.webp",
-  "mubarak": "immagini/ritratti/mini/mubarak.webp",
-  "patryk": "immagini/ritratti/mini/patryk.webp",
-  "patryk1": "immagini/ritratti/mini/patryk1.webp",
-  "patryk2": "immagini/ritratti/mini/patryk2.webp",
-  "patryk3": "immagini/ritratti/mini/patryk3.webp",
-  "genos-neon": "immagini/ritratti/mini/genos-neon.webp",
-  "herzeg-capitano": "immagini/ritratti/mini/herzeg-capitano.webp",
-  "etapo-divina": "immagini/ritratti/mini/etapo-divina.webp",
-  "kevin-rame": "immagini/ritratti/mini/kevin-rame.webp"
+  "genos": "immagini/ritratti/mini/genos.webp?v=4bcc84ac",
+  "herzeg": "immagini/ritratti/mini/herzeg.webp?v=6603542a",
+  "johan": "immagini/ritratti/mini/johan.webp?v=cb5d946d",
+  "cappels": "immagini/ritratti/mini/cappels.webp?v=e1a27b4a",
+  "ricky": "immagini/ritratti/mini/ricky.webp?v=ad6be865",
+  "emma": "immagini/ritratti/mini/emma.webp?v=68cc8bce",
+  "arbi": "immagini/ritratti/mini/arbi.webp?v=63657c61",
+  "von": "immagini/ritratti/mini/von.webp?v=f2616a63",
+  "lorenza": "immagini/ritratti/mini/lorenza.webp?v=0587c6c0",
+  "kiai": "immagini/ritratti/mini/kiai.webp?v=d970f708",
+  "peter": "immagini/ritratti/mini/peter.webp?v=f7f0b902",
+  "kevin": "immagini/ritratti/mini/kevin.webp?v=a061499f",
+  "etapo": "immagini/ritratti/mini/etapo.webp?v=370ddcfb",
+  "mubarak": "immagini/ritratti/mini/mubarak.webp?v=128cdbee",
+  "patryk": "immagini/ritratti/mini/patryk.webp?v=55e94a46",
+  "patryk1": "immagini/ritratti/mini/patryk1.webp?v=e6e43636",
+  "patryk2": "immagini/ritratti/mini/patryk2.webp?v=55d25b3d",
+  "patryk3": "immagini/ritratti/mini/patryk3.webp?v=212dc73d",
+  "genos-neon": "immagini/ritratti/mini/genos-neon.webp?v=95b2800b",
+  "herzeg-capitano": "immagini/ritratti/mini/herzeg-capitano.webp?v=73a81fdf",
+  "etapo-divina": "immagini/ritratti/mini/etapo-divina.webp?v=aafd13c2",
+  "kevin-rame": "immagini/ritratti/mini/kevin-rame.webp?v=6e95929e"
 };
-SB.logo = "immagini/logo.webp";
+SB.logo = "immagini/logo.webp?v=791283ec";
 
 // ---------- musiche: durata del giro, da dove ricomincia (giunta), quanto dura un battito (quarto), quando cade il primo (fase), volume (forza) ----------
 SB.canzone = "audio/musica/panino.mp3?v=b38aeae9";
@@ -596,4 +596,4 @@ SB.effetti = {
 
 // ---------- online: due telefoni giocano insieme solo se hanno la stessa versione ----------
 SB.online = true;
-SB.versione = "cd8ec998";
+SB.versione = "d33fee09";

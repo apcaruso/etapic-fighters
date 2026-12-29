@@ -1,3 +1,13 @@
+// ===== SARTORIA: le forme e le stoffe con cui si fanno i corpi =====
+// La "sartoria" del protagonista: costruisce le forme del corpo nello stesso stile del volto, cioè superfici
+// sfaccettate low-poly (stile survival horror PS2) con texture dipinte a pixel: pieghe della stoffa, cuciture,
+// polsini e orli a coste, lacci delle scarpe. Niente parallelepipedi.
+//
+// loft(sezioni, opzioni): una forma fatta di anelli (sezioni) uno dopo l'altro lungo un asse, uniti da facce.
+//   Ogni sezione: { h: posizione lungo l'asse, rx: mezza larghezza, rz: mezza profondità, x, y, z: centro }.
+//   opzioni: lati (facce per giro), esp (2 = ellisse, più alto = più squadrato), asse 'y' (in verticale) o 'z'
+//   (in orizzontale, per le scarpe), forma(p, a, h) per deformare i punti, irregolare (in metri), seme.
+// tessuto(opzioni): texture 32 x 32 di stoffa.
 PZ.sartoria = (function () {
   function caso(seme) {
     let s = seme || 1;

@@ -1,5 +1,7 @@
+// ===== RAGAZZO: il corpo low-poly da cui nascono tutti i lottatori. Volto, stoffe, busto, braccia, gambe =====
+// PZ.creaRagazzo(scena) restituisce le parti, gli snodi e posa(...), che piega gomiti e ginocchia da sola (cinematica inversa).
 PZ.creaRagazzo = function (scena) {
-  const P = PZ.ps1, C = PZ.CONFIG.colori;
+  const C = PZ.CONFIG.colori;
   const giallo = new THREE.MeshPhongMaterial({ color: C.giallo, emissive: 0x161b00, specular: 0x000000, flatShading: true });
   const oro = new THREE.MeshPhongMaterial({ color: 0xd9a81e, emissive: 0x2a1c00, specular: 0x8a7030, shininess: 40, flatShading: true });
   // quadrante dell'orologio: 10 x 10 pixel, giallo, bordo scuro, 4 tacche e due lancette nere spesse (le 10 e 10)

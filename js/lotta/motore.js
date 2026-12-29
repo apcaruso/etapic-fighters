@@ -1,4 +1,6 @@
 // ===== MOTORE: le regole del combattimento, senza grafica. Avanza a passi fissi di 1/60 di secondo. =====
+// Stessi tasti e stesso seme = stessa partita: su questo si reggono l'online e il replay. Percio' qui niente Math.random, niente
+// orologi e niente che dipenda dal telefono. Quello che succede finisce in P.ev, e vista e suoni lo leggono da li'.
 window.SB = window.SB || {};
 // le due strofe di Kiai, coi tempi della sua voce: o le chiude tutte in rima, o sbaglia l'ultima. t = quando parte la parola, m = quanto pesa
 SB.STROFE = {

@@ -3,6 +3,7 @@ SB.suoni = (function () {
   let finaleS = null, presaS = null;
   let C = null, uscita, basso, muto = false, canzone = null, fonte = null, giro = null, passo = 0, prossimo = 0, attenua;
   try { muto = localStorage.getItem('uef.muto') === '1'; } catch (e) {}
+  // ---------- accensione: i browser fanno suonare solo dopo un tocco ----------
   // iPhone in silenzioso: il gioco si dichiara "riproduzione", come un video, e tiene acceso un lettore muto (serve ai modelli piu' vecchi)
   let guida = null; const mela = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1);
   function sessione(si) { try { if (navigator.audioSession) navigator.audioSession.type = si ? 'playback' : 'auto'; } catch (e) {} }
@@ -21,6 +22,7 @@ SB.suoni = (function () {
     const n = C.sampleRate, b = C.createBuffer(1, n, n), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; rumoreB = b;
     byteDi(SB.tema.file).then(function (u) { if (u) { temaU = u; apriTema(); } }); if (chieste.length) preparaVoci(chieste); voci('scelta'); voci('menu'); voci('menu2');
   }
+  // ---------- scaricare e aprire i file ----------
   // tutto quello che pesa sta in file accanto alla pagina e si scarica solo quando serve (una volta sola)
   const presi = {}, chieste = [];
   function byteDi(f) { const q = SB.pacchi && SB.pacchi[f]; if (q) return byteDi(q[0]).then(function (u) { return u && u.slice(q[1], q[1] + q[2]); }); return presi[f] || (presi[f] = fetch(f).then(function (r) { if (!r.ok) throw r.status; return r.arrayBuffer(); }).catch(function () { delete presi[f]; return null; })); }
@@ -39,6 +41,7 @@ SB.suoni = (function () {
   // le voci dei due che stanno per combattere (e la canzone del panino, se c'e' Cappels)
   const ALTRUI = [['patryk', 'coltellino'], ['genos', 'speciale'], ['kevin', 'speciale'], ['peter', 'speciale'], ['peter', 'sparo'], ['emma', 'speciale'], ['ricky', 'speciale'], ['lorenza', 'quante'], ['cappels', 'speciale'], ['johan', 'drone'], ['herzeg', 'speciale'], ['kiai', 'rima'], ['kiai', 'stonata']];      // le voci che Etapo ruba con l'Onniscenza
   function preparaVoci(ids) { if (!C) { ids.forEach(function (i) { if (chieste.indexOf(i) < 0) chieste.push(i); }); return Promise.resolve(); } const L = []; ids.forEach(function (id) { Object.keys(SB.voci[id] || {}).forEach(function (q) { L.push(prendi(id, q)); }); }); if (ids.indexOf('etapo') >= 0) ALTRUI.forEach(function (z) { if (SB.voci[z[0]] && SB.voci[z[0]][z[1]]) L.push(prendi(z[0], z[1])); }); if (ids.indexOf('cappels') >= 0 && !canzone) L.push(byteDi(SB.canzone).then(function (u) { return u && new Promise(function (ok) { C.decodeAudioData(u.slice(0), function (x) { canzone = x; ok(); }, ok); }); })); return Promise.race([Promise.all(L), new Promise(function (ok) { setTimeout(ok, 9000); })]); }
+  // ---------- effetti: suoni fatti al momento con toni e rumore ----------
   let rumoreB = null;
   function tono(f0, f1, d, v, tipo, q, dest) { const t = C.currentTime + (q || 0), o = C.createOscillator(), g = C.createGain(); o.type = tipo || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + d); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g); g.connect(dest || uscita); o.start(t); o.stop(t + d + 0.02); }
   function rumore(f0, f1, d, v, tipo, q, dest, ris) { const t = C.currentTime + (q || 0), s = C.createBufferSource(), f = C.createBiquadFilter(), g = C.createGain(); s.buffer = rumoreB; s.loop = true; f.type = tipo || 'bandpass'; f.Q.value = ris || 1; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + d); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.008); g.gain.exponentialRampToValueAtTime(0.001, t + d); s.connect(f); f.connect(g); g.connect(dest || uscita); s.start(t, Math.random() * 0.5); s.stop(t + d + 0.02); }
@@ -245,6 +248,7 @@ manciata: function () { rumore(1800, 5200, 0.14, 0.3); for (let i = 0; i < 16; i
   // gli effetti piu' deboli salgono e i piu' forti scendono, ma un'esplosione resta piu' forte di un passo
   const canali = {};
   function fai(n, k) { if (!C || muto || !S[n]) return; const vero = uscita, g = SB.effetti && SB.effetti[n]; if (g) { if (!canali[n]) { canali[n] = C.createGain(); canali[n].gain.value = g; canali[n].connect(vero); } uscita = canali[n]; } try { S[n](k); } catch (e) {} uscita = vero; }
+  // ---------- musiche ----------
   // base scura e lenta, 100 battiti al minuto come il tempo di Cappels
   function sintetica(si) { if (!C) return; if (giro) { clearInterval(giro); giro = null; } if (!si) return; prossimo = C.currentTime + 0.05; passo = 0; const N = [55, 55, 65.4, 49];
     giro = setInterval(function () { if (C.currentTime > prossimo + 0.5) prossimo = C.currentTime + 0.05; while (prossimo < C.currentTime + 0.25) { const q = prossimo - C.currentTime, p = passo % 16, b = N[Math.floor(passo / 16) % 4]; if (p === 0 || p === 7 || p === 10) tono(120, 38, 0.22, 1, 'sine', q, basso); if (p === 4 || p === 12) rumore(1900, 1200, 0.13, 0.7, 'bandpass', q, basso); if (p % 2 === 0) rumore(7500, 7500, 0.03, 0.22, 'highpass', q, basso); if (p === 0 || p === 3 || p === 6 || p === 11) tono(b, b, 0.24, 0.8, 'triangle', q, basso); if (passo % 64 === 40) tono(b * 6, b * 5.94, 0.9, 0.16, 'sawtooth', q, basso); passo++; prossimo += 0.15; } }, 60); }
@@ -277,6 +281,7 @@ manciata: function () { rumore(1800, 5200, 0.14, 0.3); for (let i = 0; i < 16; i
   // a che secondo della canzone siamo, contando il ritardo delle casse (o -1 se non suona)
   function punto() { if (!temaF || C.state !== 'running') return -1; const T = SB.tema; let t = C.currentTime - da - (C.outputLatency || C.baseLatency || 0); if (t < 0) return T.inizio || 0; t += T.inizio || 0; return t < T.giunta ? t : T.giunta + (t - T.giunta) % T.durata; }
   function abbassa(si, ferma) { if (temaF) { temaG.gain.cancelScheduledValues(C.currentTime); temaG.gain.setTargetAtTime(ferma ? 0.00001 : si ? FORTE * 0.35 : FORTE, C.currentTime, si ? 0.05 : 0.35); } }      // "ferma": la musica del menu tace del tutto finche' parla Etapo
+  // ---------- voci registrate ----------
   // voci registrate: voce('johan', 'vince') la fa partire e abbassa la musica; se non c'e' ancora risponde false
   const pronte = {}; let parla = null, diChi = '', finisce = 0;
   function zitto() { if (parla) { try { parla.stop(); } catch (e) {} parla = null; } }

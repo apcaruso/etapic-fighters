@@ -1,3 +1,4 @@
+// ===== BICI: la bicicletta gialla di Ambra. PZ.creaBici(scena) la costruisce, aggiorna(...) la mette in posizione =====
 PZ.creaBici = function (scena) {
   const C = PZ.CONFIG.colori;
   const opaco = function (o) { o.flatShading = true; o.specular = o.specular || 0x000000; o.shininess = o.shininess || 0; return new THREE.MeshPhongMaterial(o); };   // (fase 133) e poi PZ.materia: vernice e metallo lucidi

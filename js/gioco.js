@@ -1,4 +1,9 @@
 // ===== GIOCO: menu, comandi (dita e tastiera), barre e ciclo della partita =====
+// Tiene insieme gli altri file: motore (regole), vista (disegno), suoni, rete. Le sezioni, in ordine ("// ------"):
+//   frasi e costumi, schermate, scorte, torneo, online, comandi, barre e scritte, misure e ciclo, monete e shop,
+//   arena che interviene, allenamento, replay, pulsanti e menu.
+// Una partita: comincia() prepara tutto dietro a "Entrano in...", entra() la fa partire, ciclo() la porta avanti a ogni
+// fotogramma, fine() mostra il risultato. mostra('nome') cambia schermata (le <section data-nome="..."> di index.html).
 (function () {
   const $ = function (s) { return document.querySelector(s); }, M = SB.motore, L = SB.LOTTATORI, IDS = Object.keys(L);
   const ARENE = [['Cittadella', 'Di notte, con la nebbia che sale'], ['Piazzetta della Lega', 'Tramonto, luminarie e piccioni'], ['Piazza della Libertà', 'Il mercato sotto l\'orologio'], ['Campagne di Borakë', 'Albania, tra pagliai, bunker e galline'], ['La Cantina Studios', 'Il cancello, le casse e la luce REC'], ['Di Noi Tre', 'Il pub: birra alla spina, neon e tifosi'], ['Cielo etapico', 'Sopra le nuvole, con Alessandria laggiù'], ['Alessandria in ombra', 'Sotto l\'eclissi, con la città a testa in giù']];
