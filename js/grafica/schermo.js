@@ -1,7 +1,7 @@
 // ===== SCHERMO: dal 3D all'immagine finale. Sfondo, pozzanghere che riflettono i lottatori, bagliore, colore da cinema. =====
 // Se il telefono non ce la fa (o manca WebGL 2) si torna al disegno diretto: il gioco si vede sempre.
 SB.schermo = (function () {
-  let R, T = null, scenaQ, camQ, quad, ma = {}, attivo = false, W = 0, H = 0;
+  let R, T = null, provino = null, scenaQ, camQ, quad, ma = {}, attivo = false, W = 0, H = 0;
   const VS = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
   const fa = function (un, fs) { return new THREE.ShaderMaterial({ uniforms: un, vertexShader: VS, fragmentShader: 'precision highp float;varying vec2 u;\n' + fs, depthTest: false, depthWrite: false }); };
   function avvia(r) {
@@ -23,11 +23,13 @@ SB.schermo = (function () {
       'c=mix(c,c*c*(3.-2.*c),.12);c*=1.-(.34+luce*.16)*smoothstep(.10,.55,r2);if(bn>.5){float l=dot(c,vec3(.32,.5,.18));l=smoothstep(.0,1.12,l*.94);l*=.86+.14*sin(u.y*520.);l*=.96+.04*sin(t*47.);l+=(caso(gl_FragCoord.xy*.5+fract(t)*37.)-.5)*.09;c=vec3(l)*vec3(.97,.985,1.03);}c+=(caso(gl_FragCoord.xy+fract(t)*61.7)-.5)*.024;gl_FragColor=vec4(c,1.);}');
   }
   function libera() { if (T) Object.keys(T).forEach(function (k) { T[k].dispose(); }); T = null; }
+  // i due strati di un fotogramma: colori piu' ampi di quelli dello schermo (servono al bagliore) e bordi lisci
+  const FORMATO = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false };
+  function strato(w, h) { const t = new THREE.WebGLMultisampleRenderTarget(w, h, Object.assign({ depthBuffer: true, stencilBuffer: true }, FORMATO)); t.samples = 4; return t; }
   function misura(w, h) {
     W = Math.max(2, Math.round(w)); H = Math.max(2, Math.round(h)); libera(); if (!attivo) return;
-    const o = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false }, o2 = Object.assign({ depthBuffer: false, stencilBuffer: false }, o), M = function () { const t = new THREE.WebGLMultisampleRenderTarget(W, H, Object.assign({ depthBuffer: true, stencilBuffer: true }, o)); t.samples = 4; return t; };
-    const p = function (k) { return new THREE.WebGLRenderTarget(Math.max(2, W >> k), Math.max(2, H >> k), o2); };
-    try { T = { fondo: M(), scena: M(), a1: p(2), b1: p(2), a2: p(4), b2: p(4) }; } catch (e) { attivo = false; T = null; return; }
+    const p = function (k) { return new THREE.WebGLRenderTarget(Math.max(2, W >> k), Math.max(2, H >> k), Object.assign({ depthBuffer: false, stencilBuffer: false }, FORMATO)); };
+    try { T = { fondo: strato(W, H), scena: strato(W, H), a1: p(2), b1: p(2), a2: p(4), b2: p(4) }; } catch (e) { attivo = false; T = null; return; }
     R.setRenderTarget(T.scena); const gl = R.getContext(); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { attivo = false; libera(); } R.setRenderTarget(null);
   }
   function passo(m, dove) { quad.material = m; R.setRenderTarget(dove || null); R.render(scenaQ, camQ); }
@@ -43,5 +45,5 @@ SB.schermo = (function () {
       const U = ma.fine.uniforms; U.f.value = T.fondo.texture; U.s.value = T.scena.texture; U.b1.value = T.a1.texture; U.b2.value = T.a2.texture; U.m.value = X.mappa; U.r.value.copy(X.rett); U.v0.value = X.v0; U.film.value = X.film || 0; U.bn.value = X.bn || 0; U.pend.value = X.pend || 0; U.t.value = X.t % 100; U.urto.value = X.urto; U.luce.value = X.luce; U.asp.value = W / H; U.ombre.value.copy(X.ombre); passo(ma.fine, null);
     } catch (e) { console.warn('[schermo]', e); attivo = false; R.setRenderTarget(null); }
   }
-  return { avvia: avvia, misura: misura, disegna: disegna, semplice: function () { attivo = false; libera(); }, get attivo() { return attivo && !!T; } };
+  return { avvia: avvia, misura: misura, disegna: disegna, semplice: function () { attivo = false; libera(); }, get attivo() { return attivo && !!T; }, get provino() { return provino || (attivo ? provino = strato(4, 4) : null); } };
 })();

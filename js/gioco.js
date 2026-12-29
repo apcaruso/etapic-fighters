@@ -73,7 +73,7 @@
   // la tela del gioco si sposta sulla pedana del menu e poi torna nell'arena
   function mettiVetrina(recita) { const id = scelta[turno]; SB.vista.vesti(0, id, abito[turno]); SB.vista.vetrina.metti(id, COLORE[id], shotVisto, recita); const L9 = IDS, n = L9.indexOf(id); scaldati = [L9[(n + 1) % L9.length], L9[(n + L9.length - 1) % L9.length]]; }
   function vetrina(si) {
-    if (si === inVetrina) return; inVetrina = si; const t = $('#tela');
+    if (si === inVetrina) return; if (si) anticipo++; inVetrina = si; const t = $('#tela');
     if (si) { $('#palco').prepend(t); SB.vista.vetrina.entra(); misura(); mettiVetrina(true); } else { $('#scena').prepend(t); SB.vista.vetrina.esci(); }
   }
   // chi ha comprato il costume lo cambia toccando il personaggio (o il pulsantino): originale, costume, originale...
@@ -85,7 +85,10 @@
     const su = function (e) { if (e.pointerId !== da) return; da = null; SB.vista.vetrina.trattieni(false); if (e.type === 'pointerup' && mosso <= 6 && !cambiaAbito()) scegli(scelta[turno]); }; p.addEventListener('pointerup', su); p.addEventListener('pointercancel', su);
     addEventListener('keydown', function (e) { if (stato !== 'lottatori') return; if (e.code === 'ArrowLeft') gira(-1); else if (e.code === 'ArrowRight') gira(1); });
   }
-  function arene() { $('#bravure').hidden = modo === 4; mostraEventi(); SB.suoni.preparaVoci(scelta); SB.suoni.scarica(); const g = $('#arene'); g.innerHTML = ''; ARENE.forEach(function (a, i) { const b = document.createElement('button'), Q = i === 6 ? TORNEI.luce : i === 7 ? TORNEI.ombre : null, no9 = Q && !sbloccato(Q.boss); b.className = 'luogo' + (no9 ? ' chiusa' : ''); b.innerHTML = '<img alt="" src="' + SB.immagini[i + '-accesa'] + '">' + (no9 ? LUCCHETTO : '') + '<span><b>' + a[0] + '</b>' + (no9 ? 'Vinci il ' + Q.nome + ' per sbloccarla' : a[1]) + '</span>'; if (no9) b.setAttribute('aria-disabled', 'true'); b.onclick = function () { if (no9) { SB.suoni.fai('parata'); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; } arena = i; if (modo === 4) lancia(); else comincia(); }; g.appendChild(b); }); }
+  // appena si sa chi combatte si comincia a preparare la partita, mentre il giocatore guarda ancora le arene o il tabellone
+  let anticipo = 0;
+  function anticipa(chi, che, dove) { const n = ++anticipo; setTimeout(function () { if (n !== anticipo) return; vestiti(chi, che); SB.vista.pronta(chi[0], chi[1]); if (dove >= 0) SB.vista.sfondi(dove); }, 250); }
+  function arene() { anticipa(scelta.slice(), abito.slice()); $('#bravure').hidden = modo === 4; mostraEventi(); SB.suoni.preparaVoci(scelta); SB.suoni.scarica(); const g = $('#arene'); g.innerHTML = ''; ARENE.forEach(function (a, i) { const b = document.createElement('button'), Q = i === 6 ? TORNEI.luce : i === 7 ? TORNEI.ombre : null, no9 = Q && !sbloccato(Q.boss); b.className = 'luogo' + (no9 ? ' chiusa' : ''); b.innerHTML = '<img alt="" src="' + SB.immagini[i + '-accesa'] + '">' + (no9 ? LUCCHETTO : '') + '<span><b>' + a[0] + '</b>' + (no9 ? 'Vinci il ' + Q.nome + ' per sbloccarla' : a[1]) + '</span>'; if (no9) b.setAttribute('aria-disabled', 'true'); b.onclick = function () { if (no9) { SB.suoni.fai('parata'); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; } arena = i; if (modo === 4) lancia(); else comincia(); }; g.appendChild(b); }); }
 
   // ---------- torneo: cinque avversari a caso, sempre piu' bravi, e un boss. Il progresso resta salvato ----------
   let torneoQ = 'luce';      // se il torneo lo fa proprio il suo boss, in finale trova un lottatore a caso potenziato
@@ -115,7 +118,7 @@
     torneoQ = T.tipo; const lui = T.lista[T.n], boss = T.n === 5; $('.schermo[data-nome=tabellone]').dataset.torneo = torneoQ; $('#tabNome').textContent = TORNEI[torneoQ].nome; $('#tabTitolo').textContent = boss ? 'La finale' : 'Incontro ' + (T.n + 1) + ' di 5'; const s = $('#tabScala'); s.innerHTML = '';
     T.lista.forEach(function (id, i) { const b = document.createElement('div'); b.className = (i < T.n ? 'vinto ' : i === T.n ? 'ora ' : '') + (i === 5 ? 'boss' : ''); if (i <= T.n && !(i === 5 && i > T.n)) { const im = document.createElement('img'); im.alt = L[id].nome; im.src = mini(id); b.appendChild(im); } else b.textContent = i === 5 ? 'BOSS' : '?'; if (i === 5 && i > T.n) b.style.fontSize = '17px'; s.appendChild(b); });
     $('#tabIo').src = ritr(T.io, T.ab); $('#tabLui').src = SB.ritratti[lui]; $('#tabTesto').textContent = (boss ? 'Il boss è ' : 'Ti aspetta ') + L[lui].nome + ', ' + ARENE[T.luoghi[T.n]][0] + '. ' + ['Facile, per scaldarti.', 'Comincia a fare sul serio.', 'Comincia a fare sul serio.', 'Qui picchiano forte.', 'Qui picchiano forte.', lui === TORNEI[torneoQ].boss ? TORNEI[torneoQ].sfida : 'Ha più vita e colpi più pesanti.'][T.n];
-    $('#tabNuovo').hidden = !(T.n || T.prove); SB.suoni.preparaVoci([T.io, lui]); SB.suoni.luogo(T.luoghi[T.n]); SB.suoni.scarica(); mostra('tabellone');
+    $('#tabNuovo').hidden = !(T.n || T.prove); SB.suoni.preparaVoci([T.io, lui]); SB.suoni.luogo(T.luoghi[T.n]); SB.suoni.scarica(); mostra('tabellone'); anticipa([T.io, lui], [comprato(T.io) ? T.ab : '', ''], T.luoghi[T.n]);
   }
   function combatti() { modo = 3; scelta = [T.io, T.lista[T.n]]; abito = [abitoBuono(T.io, comprato(T.io) ? T.ab : ''), '']; arena = T.luoghi[T.n]; comincia(); }
   function esitoTorneo(v) {      // dopo l'incontro: avanti, riprova, o campione
@@ -131,15 +134,17 @@
     io = modo === 4 ? O.io : 0; tasti = modo === 4 ? O.tasti : presi; colpi = modo === 4 ? O.colpi : premuti; const ep = O && O.ep;
     SB.suoni.luogo(arena);
     setTimeout(function () {
-      Promise.all([SB.vista.arena(arena), SB.suoni.preparaBattaglia(), SB.suoni.preparaVoci(scelta)]).then(function () {
+      anticipo++; vestiti(scelta, abito);
+      Promise.all([SB.vista.arena(arena), SB.vista.pronta(scelta[0], scelta[1]), SB.suoni.preparaBattaglia(), SB.suoni.preparaVoci(scelta)]).then(function () {
         if (modo === 4) { if (O && O.ep === ep) { O.pronto = true; SB.rete.manda({ t: 'pronto', e: ep }); siParte(); } else if (!O) return; return; }
         entra();
       }).catch(function (e) { $('#attesa').textContent = 'Non riesco ad aprire l\'arena. Ricarica la pagina.'; console.error(e); });
     }, 60);
   }
+  function vestiti(chi, che) { [0, 1].forEach(function (i) { SB.vista.vesti(i, chi[i], abitoBuono(chi[i], che[i])); }); }
   function entra() {
         if (modo === 4) O.va = true;
-        const seme9 = modo === 4 ? O.seme : (Date.now() & 0xffffff) + 1; [0, 1].forEach(function (i) { SB.vista.vesti(i, scelta[i], abitoBuono(scelta[i], abito[i])); });
+        const seme9 = modo === 4 ? O.seme : (Date.now() & 0xffffff) + 1; vestiti(scelta, abito);
         SB.vista.prepara(scelta[0], scelta[1]); P = modo === 4 ? M.crea(scelta[0], scelta[1], arena, O.seme, false, O.da) : M.crea(scelta[0], scelta[1], arena, seme9, modo === 3 && T.n === 5); if (modo === 5) M.allena(P); else P.eventi = modo === 4 ? !!O.ev : eventiSi();
         REG = modo === 5 ? null : { a: scelta[0], b: scelta[1], ab: abito.slice(), arena: arena, seme: seme9, boss: P.boss, da: modo === 4 ? O.da : null, ev: P.eventi, online: modo === 4, i: [], q: [], fine: 0, umiliati: 0 }; umiliato = -1; $('#danni').hidden = modo !== 5; $('#barre').classList.toggle('sacco', modo === 5); if (modo === 5) azzera();
         cervello = modo === 1 ? SB.cervello(bravura, Math.random) : modo === 3 ? SB.cervello([0, 1, 1, 2, 2, 2][T.n], Math.random) : null; window.PARTITA = P;
@@ -170,7 +175,7 @@
   function entraStanza(k) { k = (k || '').toUpperCase().replace(/[^A-Z]/g, ''); if (k.length !== 4) { scrivi('Il codice è di 4 lettere.'); return; } vaiInSala(k); }
   function sceltaOnline() { modo = 4; turno = 0; Object.assign(O, { mio: '', suo: '', riv: [false, false], ep: O.ep, pronto: false, lui: false }); P = null; ferma = false; $('#pausa').hidden = true; $('#avviso').hidden = true; SB.suoni.musica(false); SB.suoni.panino(false); lottatori(); mostra('lottatori'); }
   function hoScelto() { O.mio = scelta[0]; O.abMio = abitoBuono(O.mio, abito[0]); SB.rete.manda({ t: 'scelta', id: O.mio, ab: O.abMio }); tuttiScelti(); }
-  function tuttiScelti() { if (!O.mio) return; if (!O.suo) { $('#attesa').textContent = 'Aspetto che scelga anche ' + O.nome; mostra('attesa'); return; } const nome = L[O.suo].nome; if (O.io === 0) { scelta = [O.mio, O.suo]; abito = [O.abMio, O.abSuo]; arene(); mostra('arene'); } else { $('#attesa').textContent = 'Contro ' + nome + '. ' + O.nome + ' sceglie l\'arena'; mostra('attesa'); } }
+  function tuttiScelti() { if (!O.mio) return; if (!O.suo) { $('#attesa').textContent = 'Aspetto che scelga anche ' + O.nome; mostra('attesa'); return; } const nome = L[O.suo].nome; if (O.io === 0) { scelta = [O.mio, O.suo]; abito = [O.abMio, O.abSuo]; arene(); mostra('arene'); } else { $('#attesa').textContent = 'Contro ' + nome + '. ' + O.nome + ' sceglie l\'arena'; mostra('attesa'); anticipa([O.suo, O.mio], [O.abSuo, O.abMio]); } }
   function lancia(da) {      // solo chi ha creato la stanza: detta arena, seme e anticipo
     const g = SB.rete.giro || 80, m = { t: 'via', e: O.ep + 1, ids: da ? scelta : [O.mio, O.suo], arena: arena, seme: Math.floor(Math.random() * 0xffffff) + 1, d: Math.max(3, Math.min(14, Math.ceil(g / 2 / 16.7) + (SB.rete.diretto ? 2 : 4))), brano: SB.suoni.brano, da: da || null, ab: da ? abito : [O.abMio, O.abSuo], ev: da ? !!O.ev : eventiSi() }; SB.rete.manda(m); prepara(m);
   }
