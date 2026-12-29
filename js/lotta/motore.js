@@ -560,8 +560,9 @@ lorenza: function (P, F, O, prima) {                  // Festa a sorpresa: pacch
       if (F.t > 2.3) vai(F, 'fermo');
     },
     genos: function (P, F, O, prima) {
-      const R = T.raggione; if (prima < R && F.t >= R) { P.ev.push({ e: 'raggione', i: F.i }); if (presa(P, F, O)) { vai(O, 'preso'); O.para = false; F.n = 1; } }
-      if (F.n >= 1 && F.n < 9 && F.t >= R + F.n * 0.11) { togli(P, O, DANNO_ULTI * 1.1 / 8 * carisma(F), 'raggio', F); O.x += F.lato * 0.07; F.n++; if (F.n === 9) abbatti(P, F, O); }
+      const R = T.raggione; if (prima < R && F.t >= R) { P.ev.push({ e: 'raggione', i: F.i }); F.ambrato = O.st === 'ambra'; if (presa(P, F, O)) { if (F.ambrato) P.ev.push({ e: 'ambrata', i: O.i, x: O.x }); vai(O, 'preso'); O.para = false; F.n = 1; } }
+      if (F.n >= 1 && F.n < 9 && F.t >= R + F.n * 0.11) { togli(P, O, DANNO_ULTI * 1.1 / 8 * carisma(F) * (F.ambrato ? T.doppio : 1), 'raggio', F); O.x += F.lato * 0.07;      // nell'ambra il danno in piu' vale anche per l'Ultimate
+ F.n++; if (F.n === 9) abbatti(P, F, O); }
       if (F.t > R + 1.3) vai(F, 'fermo');
     },
     herzeg: function (P, F, O, prima) {                   // la macchina arriva, lo fa salire, lo picchia fuori schermo, lo scarica
@@ -729,7 +730,7 @@ lorenza: function (P, F, O, prima) {                  // Festa a sorpresa: pacch
     } else if (F.st === 'avanti') AVANTI[chi(F)](P, F, O, prima, I);
     else if (F.st === 'speciale') SPECIALE[chi(F)](P, F, O, prima);
     else if (F.st === 'ulti') { F.vx = 0; ULTI[F.id](P, F, O, prima); if (F.st !== 'ulti') F.inv = 0.25; }
-    else if (F.st === 'ambra') { F.vx = 0; if (F.t > F.durata) { P.ev.push({ e: 'liberato', i: F.i, x: F.x }); vai(F, 'fermo'); F.inv = 0.6; F.colpiPresi = 0; } }
+    else if (F.st === 'ambra') { F.vx = 0; if (F.t > F.durata && !(O.st === 'ulti' && O.id === 'genos' && O.t < T.raggione + 0.05)) { P.ev.push({ e: 'liberato', i: F.i, x: F.x }); vai(F, 'fermo'); F.inv = 0.6; F.colpiPresi = 0; } }
     else if (F.st === 'colpito') { F.vx *= 0.9; if (F.t > F.durata) { vai(F, 'fermo'); F.colpiPresi = 0; } }
     else if (F.st === 'schiva') { F.vx = -F.lato * 1.6 * Math.max(0, 1 - F.t / 0.28); if (F.t > 0.28) vai(F, 'fermo'); }
     else if (F.st === 'terra') { F.vx *= 0.92; if (F.t > (F.spazzato ? T.steso : 1.15) && F.vita > 0) { vai(F, 'rialza'); } }

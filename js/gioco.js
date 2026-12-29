@@ -313,13 +313,13 @@
       case 'onda': S('onda'); break;
       case 'ambra': S('ambra'); blocco = Math.max(blocco, 0.1); scritta(e.x, 2.4, 'Danni +50%!', 'grosso'); break;
       case 'liberato': S('frantumi'); break;
-      case 'scheggiata': S('scheggia'); scritta(e.x, 2.3, '×2', 'giallo'); break;
+      case 'scheggiata': S('scheggia'); scritta(e.x, 2.3, '×1,5', 'giallo'); break;
       case 'parola': { const L2 = FRASI[id].parola, altre = L2.filter(function (x) { return L2.length === 1 || x !== detta[e.i]; }), q = altre[Math.floor(Math.random() * altre.length)]; detta[e.i] = q; if (q.voce) { dice(e.i, q.testo, q.ms); if (!SB.suoni.voce(id, q.voce)) SB.suoni.borbotta(id, 0.6); break; } dice(e.i, q, 1300); if (SB.suoni.verso(id)) SB.suoni.verso(id, 0.32); else SB.suoni.borbotta(id, 0.6); break; }
       case 'offeso': S('offeso'); scritta(e.x, 1.95, e.quanto > 0.005 ? '-' + Math.round(e.quanto * 100) + '% mana' + (e.critico ? '!' : '') : 'Mana già a zero', 'viola'); break;
       case 'calcio': S('fendente'); if (SB.suoni.parlotta(id)) break; if (Math.random() < 0.7) SB.suoni.verso(id); break;
       case 'perfetta': S('perfetta'); blocco = Math.max(blocco, 0.12); scritta(e.x, 2.05, 'Parata perfetta!', 'grosso'); break;
       case 'lancetta': if (SB.suoni.effetto('genos', 'lancetta', 0.95)) S('giravento'); else S('lancetta'); break;
-      case 'formiche': S('formiche'); break; case 'assalite': S('assalto'); scritta(e.x, 2.35, 'Le formiche!', 'grosso'); break; case 'morsa': S('morsetto'); if (navigator.vibrate) try { navigator.vibrate(12); } catch (x) {} break; case 'scrollate': S('scatta'); break;
+      case 'ambrata': S('frantumi'); scritta(e.x, 2.35, 'Ambra: danni x1,5!', 'giallo'); break; case 'formiche': S('formiche'); break; case 'assalite': S('assalto'); scritta(e.x, 2.35, 'Le formiche!', 'grosso'); break; case 'morsa': S('morsetto'); if (navigator.vibrate) try { navigator.vibrate(12); } catch (x) {} break; case 'scrollate': S('scatta'); break;
       case 'shot': S('bicchiere'); S('potenzia'); if (e.n === 2) { setTimeout(function () { if (stato === 'lotta' && P && P.fase === 'lotta') { dice(e.i, FRASI.patryk.shot2, 2400); SB.suoni.voce(id, 'shot2'); } }, 1350); } scritta(F.x, 2.45, 'Shot ' + e.n + ' di 3', 'grosso'); setTimeout(function () { scritta(F.x, 2.15, '+4 Forza, +4 Carisma, +3 Velocità', 'giallo'); }, 350); break;
       case 'sobrio': S('spenta'); scritta(F.x, 2.2, e.n ? 'Uno shot in meno' : 'Di nuovo sobrio', ''); break;
       case 'scatto': S('fendente'); S('lama'); break;
